@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Teacher Notes | School Management System</title>
+  <link rel="stylesheet" href="../static/css/design-system.css">
+  <style>
+    .notes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: var(--space-6); }
+    .note-card { background: white; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); border: 1px solid var(--gray-200); display: flex; flex-direction: column; overflow: hidden; }
+    .note-card.private { border-left: 4px solid var(--warning); }
+    .note-header { padding: var(--space-4); border-bottom: 1px solid var(--gray-100); display: flex; justify-content: space-between; align-items: flex-start; }
+    .note-body { padding: var(--space-4); flex-grow: 1; font-size: var(--text-sm); color: var(--gray-700); line-height: 1.6; }
+    .note-footer { padding: var(--space-3) var(--space-4); background: var(--gray-50); border-top: 1px solid var(--gray-100); display: flex; justify-content: space-between; align-items: center; font-size: var(--text-xs); color: var(--gray-500); }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <nav class="sidebar">
+      <div class="sidebar-logo">🎓 SMS</div>
+      <ul class="sidebar-nav">
+        <li><a href="dashboard.html" class="nav-item"><span class="nav-icon">📊</span> Dashboard</a></li>
+        <li><a href="students.html" class="nav-item"><span class="nav-icon">👥</span> Students</a></li>
+        <li><a href="attendance.html" class="nav-item"><span class="nav-icon">✅</span> Attendance</a></li>
+        <li><a href="marks.html" class="nav-item"><span class="nav-icon">📝</span> Marks & Results</a></li>
+        <li><a href="fees.html" class="nav-item"><span class="nav-icon">💰</span> Fee Management</a></li>
+        <li><a href="teacher-notes.html" class="nav-item active"><span class="nav-icon">📋</span> Teacher Notes</a></li>
+      </ul>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Teacher Notes | School Management System</title>
+  <link rel="stylesheet" href="../static/css/design-system.css">
+  <style>
+    .notes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: var(--space-6); }
+    .note-card { background: white; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); border: 1px solid var(--gray-200); display: flex; flex-direction: column; overflow: hidden; }
+    .note-card.private { border-left: 4px solid var(--warning); }
+    .note-header { padding: var(--space-4); border-bottom: 1px solid var(--gray-100); display: flex; justify-content: space-between; align-items: flex-start; }
+    .note-body { padding: var(--space-4); flex-grow: 1; font-size: var(--text-sm); color: var(--gray-700); line-height: 1.6; }
+    .note-footer { padding: var(--space-3) var(--space-4); background: var(--gray-50); border-top: 1px solid var(--gray-100); display: flex; justify-content: space-between; align-items: center; font-size: var(--text-xs); color: var(--gray-500); }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <nav class="sidebar">
+      <div class="sidebar-logo">🎓 SMS</div>
+      <ul class="sidebar-nav">
+        <li><a href="dashboard.html" class="nav-item"><span class="nav-icon">📊</span> Dashboard</a></li>
+        <li><a href="students.html" class="nav-item"><span class="nav-icon">👥</span> Students</a></li>
+        <li><a href="attendance.html" class="nav-item"><span class="nav-icon">✅</span> Attendance</a></li>
+        <li><a href="marks.html" class="nav-item"><span class="nav-icon">📝</span> Marks & Results</a></li>
+        <li><a href="fees.html" class="nav-item"><span class="nav-icon">💰</span> Fee Management</a></li>
+        <li><a href="teacher-notes.html" class="nav-item active"><span class="nav-icon">📋</span> Teacher Notes</a></li>
+      </ul>
+    </nav>
+    <main class="main-content">
+      <header class="top-bar">
+        <h1 style="font-size: var(--text-xl); margin: 0;">Teacher Notes</h1>
+      </header>
+      
+      <div class="page-container">
+        <!-- Actions & Filters -->
+        <div class="d-flex justify-between items-center mb-4">
+          <div class="d-flex" style="gap: var(--space-4); flex-grow: 1; max-width: 800px;">
+            <div class="form-group" style="margin-bottom: 0; flex-grow: 1;">
+              <input type="text" id="noteSearch" class="form-control" placeholder="Search Note Content or Student..." oninput="filterNotes()">
+            </div>
+            <div class="form-group" style="margin-bottom: 0; width: 150px;">
+              <select id="filterSubject" class="form-control" onchange="filterNotes()"><option value="">All Subjects</option></select>
+            </div>
+            <label class="d-flex items-center" style="gap: var(--space-2); font-size: var(--text-sm); font-weight: 500; cursor:pointer;">
+              <input type="checkbox" id="filterPrivate" onchange="filterNotes()"> Show Private Only
+            </label>
+          </div>
+          <button class="btn btn-primary" onclick="openNoteModal()">➕ Add Note</button>
+        </div>
+
+        <!-- Notes Grid -->
+        <div class="notes-grid" id="notesGrid">
+             <div style="text-align: center; padding: var(--space-8); color: var(--gray-500); grid-column: 1/-1;">
+                Loading notes...
+             </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- Modal Form -->
+    <div class="modal-overlay" id="addNoteModal" style="display: none;">
+      <div class="modal modal-md">
+        <div class="modal-header">
+          Add Teacher Note
+          <button class="modal-close" onclick="closeModal('addNoteModal')">×</button>
+        </div>
+        <form id="noteForm">
+            <div class="modal-body">
+              <div class="form-group">
+                <label class="form-label">Student <span style="color:var(--danger)">*</span></label>
+                <select name="student_id" id="noteStudent" class="form-control" required><option value="">Select Student...</option></select>
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label">Subject / Category</label>
+                  <select name="subject_id" id="noteSubject" class="form-control"><option value="">Overall / General</option></select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Category <span style="color:var(--danger)">*</span></label>
+                    <select name="category" class="form-control" required>
+                      <option value="Academic">Academic</option>
+                      <option value="Behavior">Behavior</option>
+                      <option value="Overall">Overall</option>
+                    </select>
+                  </div>
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                    <label class="form-label">Author (Teacher) <span style="color:var(--danger)">*</span></label>
+                    <select name="author_id" id="noteAuthor" class="form-control" required><option value="">Select Teacher...</option></select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Date</label>
+                  <input type="date" name="date_recorded" class="form-control" required id="noteDate">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Note Details <span style="color:var(--danger)">*</span></label>
+                <textarea name="content" class="form-control" rows="4" placeholder="Enter observations..." required></textarea>
+              </div>
+              <div class="form-group" style="flex-direction: row; align-items: center; gap: var(--space-2)">
+                <input type="checkbox" name="is_private" id="privateNote">
+                <label for="privateNote" class="form-label" style="margin:0; cursor:pointer;" title="Only visible to teachers">Make Private 🔒</label>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-ghost" onclick="closeModal('addNoteModal')">Cancel</button>
+              <button type="submit" class="btn btn-primary">Save Note</button>
+            </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <!-- 
+  HCI COMPLIANCE: teacher-notes.html
+  - Nielsen N4 (Consistency): Card layout utilized heavily here specifically vs tables because prose reading requires constrained optical width.
+  - Nielsen N10 (Help and Documentation): Private toggle explicitly labeled and marked with an icon confirming visibility mechanics.
+  - Gestalt Similarity: Warning border mapping on private cards visually segregates them immediately from standard academic notes.
+  -->
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/app.js"></script>
+  <script>
+    let allNotes = [];
+    let studentsMap = {};
+    let subjectsMap = {};
+    let teachersMap = {};
+
+    async function initPage() {
+      try {
+        const [notesRes, studentsRes, subjectsRes, teachersRes] = await Promise.all([
+          API.get('/notes/'),
+          API.get('/students/'),
+          API.get('/system/subjects'),
+          API.get('/system/teachers')
+        ]);
+
+        allNotes = notesRes.items;
+        studentsMap = Object.fromEntries(studentsRes.items.map(s => [s.id, s]));
+        subjectsMap = Object.fromEntries(subjectsRes.items.map(s => [s.id, s]));
+        teachersMap = Object.fromEntries(teachersRes.items.map(t => [t.id, t]));
+
+        // Populate selects
+        const sSelect = document.getElementById('noteStudent');
+        studentsRes.items.forEach(s => sSelect.add(new Option(`${s.full_name} (${s.admission_no})`, s.id)));
+
+        const subSelect = document.getElementById('noteSubject');
+        const filterSub = document.getElementById('filterSubject');
+        subjectsRes.items.forEach(s => {
+          subSelect.add(new Option(s.name, s.id));
+          filterSub.add(new Option(s.name, s.id));
+        });
+
+        const tSelect = document.getElementById('noteAuthor');
+        teachersRes.items.forEach(t => tSelect.add(new Option(t.full_name, t.id)));
+
+        renderNotes();
+      } catch (e) {
+        console.error(e);
+        Toast.show('Failed to initialize page data', 'danger');
+      }
+    }
+
+    function renderNotes(filtered = null) {
+      const grid = document.getElementById('notesGrid');
+      const notes = filtered || allNotes;
+      grid.innerHTML = '';
+
+      if (notes.length === 0) {
+        grid.innerHTML = '<div style="text-align: center; padding: var(--space-8); color: var(--gray-500); grid-column: 1/-1;">No notes found matching current filters.</div>';
+        return;
+      }
+
+      notes.forEach(n => {
+        const student = studentsMap[n.student_id] || { full_name: 'Unknown', admission_no: 'N/A' };
+        const author = teachersMap[n.author_id] || { full_name: 'System' };
+        const subject = subjectsMap[n.subject_id] || { name: 'General' };
+
+        const card = document.createElement('div');
+        card.className = `note-card ${n.is_private ? 'private' : ''}`;
+        card.innerHTML = `
+          <div class="note-header">
+            <div>
+              <div style="font-weight: 700; color: var(--gray-900);">${student.full_name}</div>
+              <div style="font-size: var(--text-xs); color: var(--gray-500);">${student.admission_no}</div>
+            </div>
+            <div class="d-flex flex-column" style="align-items: flex-end; gap: var(--space-1)">
+              <div class="d-flex items-center" style="gap: 4px;">
+                <span class="badge" style="background:var(--info-bg); color:var(--info)">${n.category}</span>
+                ${n.is_private ? '<span title="Private">🔒</span>' : ''}
+              </div>
+              <span style="font-size: var(--text-xs); color: var(--gray-500);">${new Date(n.date_recorded).toLocaleDateString()}</span>
+            </div>
+          </div>
+          <div class="note-body">${n.content}</div>
+          <div class="note-footer">
+            <span>By: ${author.full_name} ${n.subject_id ? `(${subject.name})` : ''}</span>
+            <div class="d-flex" style="gap: var(--space-2)">
+              <button class="btn btn-ghost btn-icon" style="width:24px;height:24px;padding:0;color:var(--danger)" onclick="deleteNote(${n.id})">🗑️</button>
+            </div>
+          </div>
+        `;
+        grid.prepend(card);
+      });
+    }
+
+    function filterNotes() {
+      const search = document.getElementById('noteSearch').value.toLowerCase();
+      const subId = document.getElementById('filterSubject').value;
+      const privOnly = document.getElementById('filterPrivate').checked;
+
+      const filtered = allNotes.filter(n => {
+        const student = studentsMap[n.student_id] || { full_name: '' };
+        const matchesSearch = student.full_name.toLowerCase().includes(search) || n.content.toLowerCase().includes(search);
+        const matchesSub = !subId || n.subject_id == subId;
+        const matchesPriv = !privOnly || n.is_private;
+        return matchesSearch && matchesSub && matchesPriv;
+      });
+
+      renderNotes(filtered);
+    }
+
+    function openNoteModal() {
+      document.getElementById('noteDate').value = new Date().toISOString().split('T')[0];
+      document.getElementById('addNoteModal').style.display = 'flex';
+    }
+
+    async function deleteNote(id) {
+       if (confirm('Are you sure you want to delete this note?')) {
+         try {
+           await API.delete(`/notes/${id}?confirm=yes`);
+           Toast.show('Note deleted');
+           allNotes = allNotes.filter(n => n.id !== id);
+           renderNotes();
+         } catch (e) { Toast.show(e.message, 'danger'); }
+       }
+    }
+
+    document.getElementById('noteForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData.entries());
+      data.is_private = e.target.is_private.checked;
+      if (!data.subject_id) delete data.subject_id;
+
+      try {
+        const res = await API.post('/notes/', data);
+        allNotes.push(res);
+        renderNotes();
+        closeModal('addNoteModal');
+        e.target.reset();
+        Toast.show('Note saved successfully!');
+      } catch (err) { Toast.show(err.message, 'danger'); }
+    });
+
+    document.addEventListener('DOMContentLoaded', initPage);
+  </script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class Management - SMS</title>
+    <link rel="stylesheet" href="/static/css/design-system.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+          <div class="sidebar-logo">🎓 SMS</div>
+          <ul class="sidebar-nav">
+            <li><a href="dashboard.html" class="nav-item"><span class="nav-icon">📊</span> Dashboard</a></li>
+            <li><a href="classes.html" class="nav-item active"><span class="nav-icon">🏫</span> Classes</a></li>
+            <li><a href="students.html" class="nav-item"><span class="nav-icon">👥</span> Students</a></li>
+            <li><a href="attendance.html" class="nav-item"><span class="nav-icon">✅</span> Attendance</a></li>
+            <li><a href="marks.html" class="nav-item"><span class="nav-icon">📝</span> Marks & Results</a></li>
+            <li><a href="fees.html" class="nav-item"><span class="nav-icon">💰</span> Fee Management</a></li>
+            <li><a href="teacher-notes.html" class="nav-item"><span class="nav-icon">📋</span> Teacher Notes</a></li>
+          </ul>
+        </nav>
+        <main class="main-content">
+            <header class="top-bar" style="display: flex; justify-content: space-between; align-items: center; padding: var(--space-4) var(--space-6);">
+                <h1 style="font-size: var(--text-xl); margin: 0;">Class Management</h1>
+                <button class="btn btn-primary" onclick="openModal('addClassModal')">➕ Add Class</button>
+            </header>
+            <div class="page-container">
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Class Name</th>
+                                <th>Grade Level</th>
+                                <th>Academic Year</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="classTableBody">
+                            <tr><td colspan="4" style="text-align: center; padding: var(--space-4)">Loading classes...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Add Class Modal -->
+            <div id="addClassModal" class="modal-overlay" style="display:none; z-index: 1000;">
+                <div class="modal modal-sm">
+                    <div class="modal-header">
+                        Create New Class
+                        <button class="modal-close" onclick="closeModal('addClassModal')">×</button>
+                    </div>
+                    <form id="classForm">
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label for="name">Class Name <span style="color:var(--danger)">*</span></label>
+                                <input type="text" id="name" class="form-control" name="name" required placeholder="e.g. Class 8-A">
+                            </div>
+                            <div class="form-group">
+                                <label for="gradeLevel">Grade Level</label>
+                                <input type="number" id="gradeLevel" class="form-control" name="grade_level" value="8">
+                            </div>
+                            <div class="form-group">
+                                <label for="academicYear">Academic Year</label>
+                                <input type="text" id="academicYear" class="form-control" name="academic_year" value="2024-2025">
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-ghost" onclick="closeModal('addClassModal')">Cancel</button>
+                            <button type="submit" class="btn btn-primary">Save Class</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/app.js"></script>
+    <script>
+        async function loadClasses() {
+            try {
+                const response = await API.get('/system/classes');
+                const tbody = document.getElementById('classTableBody');
+                tbody.innerHTML = '';
+                
+                if (response.items.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: var(--gray-500); padding: var(--space-4)">No classes defined yet.</td></tr>';
+                    return;
+                }
+
+                response.items.forEach(c => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td><strong>${c.name}</strong></td>
+                        <td>${c.grade_level}</td>
+                        <td>${c.academic_year}</td>
+                        <td>
+                            <button class="btn btn-ghost btn-icon" title="Edit" onclick="editClass(${c.id})">✏️</button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            } catch (e) {
+                console.error(e);
+                Toast.show('Error loading classes', 'danger');
+            }
+        }
+
+        document.getElementById('classForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const payload = Object.fromEntries(formData.entries());
+            
+            try {
+                await API.post('/system/classes', payload);
+                Toast.show('Class created successfully!');
+                closeModal('addClassModal');
+                e.target.reset();
+                loadClasses();
+            } catch (err) {
+                Toast.show(err.message, 'danger');
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', loadClasses);
+    </script>
+</body>
+</html>

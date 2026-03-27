@@ -1,0 +1,16 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.db
+instance/
+storage/*.db
+storage/*.sqlite
+.vscode/
+.idea/
+build/
+dist/
+*.spec
+.DS_Store

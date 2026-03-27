@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Marks & Results | School Management System</title>
+  <link rel="stylesheet" href="../static/css/design-system.css">
+  <style>
+    .mark-input { width: 80px; text-align: right; }
+    .calculated-cell { background-color: var(--gray-50); color: var(--gray-600); font-weight: 500; }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <nav class="sidebar">
+      <div class="sidebar-logo">🎓 SMS</div>
+      <ul class="sidebar-nav">
+        <li><a href="dashboard.html" class="nav-item"><span class="nav-icon">📊</span> Dashboard</a></li>
+        <li><a href="classes.html" class="nav-item"><span class="nav-icon">🏫</span> Classes</a></li>
+        <li><a href="students.html" class="nav-item"><span class="nav-icon">👥</span> Students</a></li>
+
+        <li><a href="attendance.html" class="nav-item"><span class="nav-icon">✅</span> Attendance</a></li>
+        <li><a href="marks.html" class="nav-item active"><span class="nav-icon">📝</span> Marks & Results</a></li>
+        <li><a href="fees.html" class="nav-item"><span class="nav-icon">💰</span> Fee Management</a></li>
+        <li><a href="teacher-notes.html" class="nav-item"><span class="nav-icon">📋</span> Teacher Notes</a></li>
+      </ul>
+    </nav>
+    <main class="main-content">
+      <header class="top-bar">
+        <h1 style="font-size: var(--text-xl); margin: 0;">Marks & Results</h1>
+      </header>
+      
+      <div class="page-container">
+        <!-- Filter Bar -->
+        <div class="card mb-4">
+          <div class="card-body d-flex items-end" style="gap: var(--space-4)">
+            <div class="form-group" style="margin-bottom: 0; flex-grow: 1">
+              <label class="form-label">Class</label>
+              <select id="classSelect" class="form-control"><option value="">Loading...</option></select>
+            </div>
+            <div class="form-group" style="margin-bottom: 0; flex-grow: 1">
+              <label class="form-label">Subject</label>
+              <select id="subjectSelect" class="form-control"><option value="">Loading...</option></select>
+            </div>
+            <div class="form-group" style="margin-bottom: 0; flex-grow: 1">
+              <label class="form-label">Exam Type</label>
+              <select id="examType" class="form-control">
+                <option value="Mid-Term">Mid-Term</option>
+                <option value="Final">Final</option>
+                <option value="Monthly Test">Monthly Test</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" onclick="loadSheet()">Load Sheet</button>
+          </div>
+        </div>
+
+        <!-- Action Bar -->
+        <div class="d-flex justify-between items-center mb-4">
+          <h2 style="font-size: var(--text-lg); margin: 0;" id="sheetTitle">Select filters to begin</h2>
+          <div class="d-flex" style="gap: var(--space-3)">
+            <button class="btn btn-secondary">Export CSV</button>
+            <button class="btn btn-primary" onclick="saveAllMarks()">Save All Marks</button>
+          </div>
+        </div>
+
+        <!-- Marks Entry Table -->
+        <div class="table-container mb-4">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Adm No</th>
+                <th>Student Name</th>
+                <th style="width: 100px;">Obtained</th>
+                <th style="width: 100px;">Total</th>
+                <th style="width: 80px;">%</th>
+                <th style="width: 80px;">Grade</th>
+                <th>Remarks</th>
+              </tr>
+            </thead>
+            <tbody id="marksTableBody">
+              <tr><td colspan="7" style="text-align: center; padding: var(--space-8); color: var(--gray-500);">No sheet loaded</td></tr>
+            </tbody>
+            <tfoot>
+              <tr style="background: var(--gray-100); font-weight: 600;">
+                <td colspan="2" style="text-align: right; padding-right: var(--space-4);">Class Average:</td>
+                <td id="avgObtained">0</td>
+                <td id="avgTotal">0</td>
+                <td id="avgPercentage">0%</td>
+                <td>-</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/app.js"></script>
+  <script>
+    let currentSheet = [];
+
+    async function loadFilters() {
+      try {
+        const classes = await API.get('/system/classes');
+        const subjects = await API.get('/system/subjects');
+        
+        const cSelect = document.getElementById('classSelect');
+        cSelect.innerHTML = '<option value="">Select Class...</option>';
+        classes.items.forEach(c => cSelect.add(new Option(c.name, c.id)));
+        
+        const sSelect = document.getElementById('subjectSelect');
+        sSelect.innerHTML = '<option value="">Select Subject...</option>';
+        subjects.items.forEach(s => sSelect.add(new Option(s.name, s.id)));
+      } catch (e) { console.error(e); }
+    }
+
+    async function loadSheet() {
+      const classId = document.getElementById('classSelect').value;
+      const subjectId = document.getElementById('subjectSelect').value;
+      const exam = document.getElementById('examType').value;
+      
+      if (!classId || !subjectId) return Toast.show('Please select Class and Subject', 'warning');
+
+      try {
+        // 1. Fetch Students for the class
+        const studentsData = await API.get(`/students/?class_id=${classId}`);
+        // 2. Fetch existing Marks if any
+        const marksData = await API.get(`/marks/?class_id=${classId}&subject_id=${subjectId}&exam_type=${exam}`);
+        
+        const marksMap = {};
+        marksData.items.forEach(m => marksMap[m.student_id] = m);
+
+        currentSheet = studentsData.items.map(s => {
+          const mark = marksMap[s.id] || { obtained_marks: 0, total_marks: 100, remarks: '', grade: 'F', percentage: 0 };
+          return {
+            student_id: s.id,
+            admission_no: s.admission_no,
+            full_name: s.full_name,
+            obtained_marks: mark.obtained_marks,
+            total_marks: mark.total_marks,
+            remarks: mark.remarks || '',
+            grade: mark.grade || 'F',
+            percentage: mark.percentage || 0
+          };
+        });
+
+        document.getElementById('sheetTitle').innerText = `${document.getElementById('subjectSelect').options[document.getElementById('subjectSelect').selectedIndex].text} - ${exam}`;
+        renderSheet();
+      } catch (e) {
+        Toast.show(e.message, 'danger');
+      }
+    }
+
+    function renderSheet() {
+      const tbody = document.getElementById('marksTableBody');
+      tbody.innerHTML = '';
+      
+      currentSheet.forEach((row, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${row.admission_no}</td>
+          <td><strong>${row.full_name}</strong></td>
+          <td><input type="number" class="form-control" name="obtained" value="${row.obtained_marks}" onchange="updateRow(${idx}, 'obtained', this.value)"></td>
+          <td><input type="number" class="form-control" name="total" value="${row.total_marks}" onchange="updateRow(${idx}, 'total', this.value)"></td>
+          <td>${row.percentage}%</td>
+          <td><span class="badge ${row.obtained_marks / row.total_marks >= 0.4 ? 'badge-pass' : 'badge-fail'}">${row.grade}</span></td>
+          <td><input type="text" class="form-control" value="${row.remarks}" onchange="updateRow(${idx}, 'remarks', this.value)" placeholder="Optional..."></td>
+        `;
+        tbody.appendChild(tr);
+      });
+      calculateAverages();
+    }
+
+    function updateRow(idx, field, val) {
+      const row = currentSheet[idx];
+      if (field === 'obtained') row.obtained_marks = parseFloat(val) || 0;
+      if (field === 'total') row.total_marks = parseFloat(val) || 1;
+      if (field === 'remarks') row.remarks = val;
+      
+      // Auto calc
+      row.percentage = Math.round((row.obtained_marks / row.total_marks) * 100);
+      if (row.percentage >= 80) row.grade = 'A+';
+      else if (row.percentage >= 70) row.grade = 'A';
+      else if (row.percentage >= 60) row.grade = 'B';
+      else if (row.percentage >= 50) row.grade = 'C';
+      else if (row.percentage >= 40) row.grade = 'D';
+      else row.grade = 'F';
+
+      renderSheet();
+    }
+
+    function calculateAverages() {
+      if (currentSheet.length === 0) return;
+      const totalObt = currentSheet.reduce((acc, r) => acc + r.obtained_marks, 0);
+      const totalMax = currentSheet.reduce((acc, r) => acc + r.total_marks, 0);
+      
+      document.getElementById('avgObtained').innerText = (totalObt / currentSheet.length).toFixed(1);
+      document.getElementById('avgTotal').innerText = (totalMax / currentSheet.length).toFixed(1);
+      document.getElementById('avgPercentage').innerText = `${Math.round((totalObt / totalMax) * 100)}%`;
+    }
+
+    async function saveAllMarks() {
+      const subjectId = document.getElementById('subjectSelect').value;
+      const exam = document.getElementById('examType').value;
+      
+      const records = currentSheet.map(r => ({
+        student_id: r.student_id,
+        subject_id: parseInt(subjectId),
+        exam_type: exam,
+        obtained_marks: r.obtained_marks,
+        total_marks: r.total_marks,
+        percentage: r.percentage,
+        grade: r.grade,
+        remarks: r.remarks
+      }));
+
+      try {
+        await API.post('/marks/bulk', { records });
+        Toast.show('All marks saved successfully!');
+      } catch (e) {
+        Toast.show(e.message, 'danger');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadFilters);
+  </script>
+</body>
+</html>
